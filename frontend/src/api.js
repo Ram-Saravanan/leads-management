@@ -1,5 +1,6 @@
 // One helper for every API call: adds the JWT header and turns errors into exceptions.
-const BASE = "http://localhost:3000/api";
+// VITE_API_URL is set in the Vercel dashboard, e.g. https://my-api.vercel.app/api
+const BASE = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 export async function api(path, { method = "GET", body } = {}) {
   const token = localStorage.getItem("token");

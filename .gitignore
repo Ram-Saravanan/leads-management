@@ -3,3 +3,4 @@ dist
 .env
 .env.*
 .playwright-mcp
+STUDY_GUIDE.md

@@ -88,6 +88,13 @@ Needs Node.js 18+ and a free [MongoDB Atlas](https://www.mongodb.com/atlas) clus
 
 There is no public sign-up route on purpose. `node seed.js` creates the first Admin (and a Manager and Employees); after that, the Admin creates accounts from the Staff page. Check `seed.js` for the demo logins and change them before deploying.
 
+## Deploy on Vercel (two projects from this repo)
+
+1. **Backend:** New Project, import the repo, set **Root Directory** to `backend`. Environment variables: `MONGO_URI`, `JWT_SECRET`, `FRONTEND_URL` (the frontend's URL, no trailing slash).
+2. **Frontend:** New Project, same repo, **Root Directory** `frontend`, framework Vite. Environment variable: `VITE_API_URL` = `https://<backend-url>/api`.
+3. In Atlas, Network Access must allow Vercel's changing IPs (`0.0.0.0/0`), so use a strong DB password.
+4. Set `FRONTEND_URL` after the frontend is deployed, then redeploy the backend.
+
 ## Security notes
 
 - Passwords are stored as bcrypt hashes and never returned by the API.

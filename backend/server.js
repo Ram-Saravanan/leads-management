@@ -10,7 +10,22 @@ const Lead = require("./models/Lead");
 
 const app = express();
 app.use(express.json());
-app.use(cors()); // shortcut: allows every origin, restrict to the frontend URL in production
+// FRONTEND_URL (e.g. https://my-crm.vercel.app, no trailing slash) locks CORS to your site.
+// shortcut: unset means every origin is allowed, fine locally, always set it when deployed.
+app.use(cors({ origin: process.env.FRONTEND_URL || true }));
+
+// Serverless functions start cold on each deploy/idle period, so connect on demand and reuse the connection.
+let dbReady;
+app.use(async (req, res, next) => {
+  try {
+    dbReady = dbReady || mongoose.connect(process.env.MONGO_URI);
+    await dbReady;
+    next();
+  } catch (err) {
+    dbReady = null; // allow a retry on the next request
+    res.status(500).json({ message: "Database unavailable" });
+  }
+});
 
 // ---------- middleware ----------
 // protect: checks the JWT and puts { id, role } on req.user
@@ -193,10 +208,9 @@ app.get("/api/dashboard", protect, allowRoles("Admin", "Manager"), async (req, r
   res.json({ total: Object.values(counts).reduce((a, b) => a + b, 0), counts });
 });
 
-mongoose
-  .connect(process.env.MONGO_URI)
-  .then(() => {
-    console.log("MongoDB connected");
-    app.listen(3000, () => console.log("server running on port 3000"));
-  })
-  .catch((err) => console.log("DB error:", err.message));
+// Run directly (node server.js) -> start a normal server. On Vercel the file is imported instead.
+if (require.main === module) {
+  app.listen(process.env.PORT || 3000, () => console.log("server running on port 3000"));
+}
+
+module.exports = app;
