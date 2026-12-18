@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"><title>React demo</title></head>
+<body>
+  <div id="root"></div>
+
+  <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function App() {
+      const [count, setCount] = useState(0);   // memory #1
+      const [leads, setLeads] = useState([]);   // memory #2, starts empty
+
+      useEffect(() => {                         // runs once after first draw
+        fetch("http://localhost:3000/api/leads")
+          .then((r) => r.json())
+          .then((data) => setLeads(data));
+      }, []);
+
+      return (
+        <div>
+          <h2>Counter</h2>
+          <button onClick={() => setCount(count + 1)}>Clicked {count} times</button>
+
+          <h2>Leads from my API ({leads.length})</h2>
+          <ul>
+            {leads.map((l) => (
+              <li key={l._id}>{l.name} - {l.company} - {l.status}</li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</body>
+</html>
